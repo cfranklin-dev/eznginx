@@ -1,0 +1,18 @@
+{% extends "auth/_auth_base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Set up two-factor · eznginx{% endblock %}
+{% block intro %}
+<h1>Set up your authenticator</h1>
+<p>Scan this QR code with an authenticator app (for example Aegis, 1Password, or Google
+Authenticator), then enter the 6-digit code it shows.</p>
+{% endblock %}
+{% block card %}
+<p><img src="{{ qr }}" alt="TOTP QR code for {{ username }}" width="220" height="220"></p>
+<p class="muted">Can't scan? Enter this key manually: <code id="totp-secret">{{ secret }}</code></p>
+{% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.code, autocomplete="one-time-code", attrs={"inputmode": "numeric", "autofocus": true}) }}
+  <button type="submit">Confirm and log in</button>
+</form>
+{% endblock %}

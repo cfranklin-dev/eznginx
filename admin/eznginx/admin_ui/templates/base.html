@@ -1,0 +1,60 @@
+{% from "_macros.html" import flashes, urgency_class %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {# allowEval=false keeps CSP free of unsafe-eval; built-in indicator styles would need unsafe-inline. #}
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "selfRequestsOnly": true}'>
+  <title>{% block title %}eznginx{% endblock %}</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png" sizes="48x48">
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="{{ url_for('static', filename='mydamncss-eznginx.css') }}">
+  <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'>
+  <header>
+    <div class="row between">
+      <a href="{{ url_for('admin_ui.dashboard') }}"><img src="{{ url_for('static', filename='logo.svg') }}" alt="eznginx dashboard" width="36" height="36"></a>
+      {% if g.admin %}
+      <nav aria-label="Main">
+        <ul>
+          {% for endpoint, label, sections in [
+               ("dashboard", "Dashboard", [""]), ("hosts", "Hosts", ["hosts"]),
+               ("certs", "Certificates", ["certs", "renewals"]), ("credentials", "Credentials", ["credentials"]),
+               ("portal_users", "Users", ["users", "groups", "sessions"]), ("releases", "Releases", ["releases"]),
+               ("logs", "Logs", ["logs"]), ("audit_log", "Audit", ["audit"]),
+               ("settings_page", "Settings", ["settings", "admins", "backup"])] %}
+          <li><a href="{{ url_for('admin_ui.' ~ endpoint) }}"{% if request.path.split("/")[1] in sections %} aria-current="true"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <form class="row" method="post" action="{{ url_for('admin_ui.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <a class="muted" href="{{ url_for('admin_ui.account') }}">{{ g.admin.username }}</a>
+        <button type="submit" class="outline small">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  {# Everything visible goes inside <header>, <main> or <footer>: the stylesheet gives other <body> children no margins. #}
+  <main class="stack">
+    {% if g.admin %}
+    <div id="applybar" hx-get="{{ url_for('admin_ui.releases_pending') }}"
+         hx-trigger="load, ez-changed from:body" hx-swap="innerHTML"></div>
+    {% endif %}
+    {% if renewal_banner %}
+    <a class="alert {{ urgency_class(renewal_banner.level) }}" href="{{ url_for('admin_ui.renewals') }}">
+      {{ renewal_banner.count }} certificate{{ "s" if renewal_banner.count != 1 }}
+      {{ "expired or " if renewal_banner.level == "expired" }}need{{ "s" if renewal_banner.count == 1 }} renewal. Renew now →
+    </a>
+    {% endif %}
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <a href="https://mydamnlemons.com" target="_blank" rel="noopener noreferrer"><img src="{{ url_for('static', filename='mydamnlemons.svg') }}" alt="" width="24" height="24"> mydamnlemons.com</a>
+  </footer>
+</body>
+</html>

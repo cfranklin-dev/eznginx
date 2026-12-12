@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "certs/_auth_forms.html" import auth_forms %}
+{% from "_macros.html" import notes, urgency_class %}
+{% block title %}Certificates need renewal · eznginx{% endblock %}
+{% block content %}
+<h1>Certificates need renewal</h1>
+{% if not groups %}
+  <section class="card"><p>Nothing needs renewal right now.</p>
+    <a class="btn" href="{{ url_for('admin_ui.dashboard') }}">Go to the dashboard</a></section>
+{% else %}
+  <div class="alert {{ urgency_class(worst) }}">
+    {% if worst == "expired" %}Some certificates have <strong>expired</strong>. The sites using them are offline over HTTPS until renewed.
+    {% elif worst == "critical" %}Some certificates expire in <strong>3 days or less</strong>.
+    {% elif worst == "high" %}Some certificates expire within a week.
+    {% elif worst == "elevated" %}Some certificates expire within two weeks.
+    {% else %}These certificates are inside the renewal window.{% endif %}
+    Unlock each zone with its passphrase (or a one-time API token) to renew every certificate in it.
+  </div>
+  {% for zone, certs, level in groups %}
+  <section class="card stack">
+    <div class="row"><h2>{{ zone.name }}</h2> <span class="badge {{ urgency_class(level) }}">{{ level }}</span></div>
+    <ul>
+      {% for c in certs %}
+      <li>{{ c.domains|join(", ") }} · expires {{ c.not_after.strftime("%Y-%m-%d") }}
+        <span class="muted">({{ ((c.not_after - now).total_seconds() / 86400)|round(0, "floor")|int }} days)</span></li>
+      {% endfor %}
+    </ul>
+    {% call auth_forms(url_for('admin_ui.renewals_unlock', zone_id=zone.id), zone, zone.credential,
+                       errors.get(zone.id, {}), open_zone == zone.id, "renew", "z%d" % zone.id) %}{% endcall %}
+  </section>
+  {% endfor %}
+  <form method="post" action="{{ url_for('admin_ui.renewals_snooze') }}" class="card stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if confirm_required %}
+    <label><input type="checkbox" name="confirm" value="1"{% if snooze_error %} aria-invalid="true"{% endif %}>
+      I understand these certificates will expire if nobody renews them.</label>
+    {{ notes(errors=[snooze_error] if snooze_error else []) }}
+    {% endif %}
+    <div class="row">
+      <button type="submit" class="outline">Remind me later</button>
+      <span class="muted">You'll be asked again at the next login. A banner stays visible until they're renewed.</span>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

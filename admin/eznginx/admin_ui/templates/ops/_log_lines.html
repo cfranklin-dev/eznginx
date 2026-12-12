@@ -1,0 +1,10 @@
+<div id="log-lines" {% if live %}hx-get="{{ url_for('admin_ui.logs_tail', lines=n, q=q, live=1) }}" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+{% if not exists %}
+  <p class="muted">No access log yet. nginx writes it to the shared nginx-logs volume once it serves traffic.</p>
+{% elif lines %}
+  <pre>{% for line in lines %}{{ line }}
+{% endfor %}</pre>
+{% else %}
+  <p class="muted">No matching lines.</p>
+{% endif %}
+</div>

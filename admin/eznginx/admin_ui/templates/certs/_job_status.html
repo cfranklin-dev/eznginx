@@ -1,0 +1,10 @@
+{% from "_macros.html" import status_badge %}
+<div id="job-status-{{ job.id }}" class="stack" {% if not job.done %}hx-get="{{ url_for('admin_ui.cert_job_status', job_id=job.id) }}"
+     hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <p>{{ status_badge(job.status) }}
+    {% if not job.done %}<span class="muted">This usually takes one to three minutes.</span>{% endif %}</p>
+  {% if job.error %}<div class="alert danger">{{ job.error }}</div>{% endif %}
+  {% if job.warning %}<div class="alert warn">{{ job.warning }}</div>{% endif %}
+  {% if job.status == "succeeded" and not job.warning %}<div class="alert ok">Certificate ready. nginx has been updated.</div>{% endif %}
+  <pre>{{ job.step_log or "Starting…" }}</pre>
+</div>

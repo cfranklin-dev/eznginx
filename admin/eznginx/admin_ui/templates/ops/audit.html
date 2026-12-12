@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Audit log · eznginx{% endblock %}
+{% block content %}
+<div class="row between"><h1>Audit log</h1>
+  <form method="get" class="row">
+    <div><select name="action" aria-label="Filter by area">
+      <option value="">All events</option>
+      {% for p in prefixes %}<option value="{{ p }}." {{ "selected" if action == p ~ "." }}>{{ p }}</option>{% endfor %}
+    </select></div>
+    <button type="submit" class="outline">Filter</button>
+  </form></div>
+<p class="muted">{{ total }} event{{ "s" if total != 1 }}. Times are UTC. Secret values are never recorded.</p>
+<table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td class="nowrap">{{ r.at.strftime("%Y-%m-%d %H:%M:%S") }}</td><td class="nowrap">{{ r.actor }}</td><td class="nowrap"><code>{{ r.action }}</code></td>
+      <td>{{ r.target }}</td><td><small class="muted">{{ r.details_json if r.details_json != "{}" else "" }}</small></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>{% if page > 1 %}<a href="{{ url_for('admin_ui.audit_log', page=page-1, action=action) }}">← Newer</a>{% endif %}
+   {% if has_next %}<a href="{{ url_for('admin_ui.audit_log', page=page+1, action=action) }}">Older →</a>{% endif %}</p>
+{% endblock %}

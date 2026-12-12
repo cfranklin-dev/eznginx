@@ -1,0 +1,16 @@
+[project]
+name = "eznginx"
+version = "0.1.0"
+description = "Secure NGINX reverse-proxy management with an optional login portal."
+requires-python = ">=3.9"
+dependencies = [
+    "Flask",
+    "gunicorn",
+    "supervisor",
+]
+
+[tool.setuptools.packages.find]
+include = ["eznginx*"]
+
+[tool.setuptools.package-data]
+eznginx = ["static/*", "**/templates/**/*"]

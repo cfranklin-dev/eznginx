@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Release {{ rel.id }} · eznginx{% endblock %}
+{% block content %}
+<h1>Release <code>{{ rel.id }}</code></h1>
+<p>Created {{ rel.created_at.strftime("%Y-%m-%d %H:%M:%S") }} UTC by {{ rel.created_by }} ·
+  {{ rel.host_count }} host{{ "s" if rel.host_count != 1 }} · result: <strong>{{ rel.result }}</strong></p>
+{% if rel.error %}<div class="alert danger">{{ rel.error }}</div>{% endif %}
+{% if rel.output %}<h2>nginx output</h2><pre>{{ rel.output }}</pre>{% endif %}
+<h2>Changes</h2>
+{% with diff = rel.diff %}{% include "releases/_diff.html" %}{% endwith %}
+{% endblock %}

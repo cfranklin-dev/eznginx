@@ -1,0 +1,53 @@
+{% from "_macros.html" import input %}
+<section id="updates" class="card stack" aria-live="polite"
+  {%- if u.pending %} hx-get="{{ url_for('admin_ui.updates_card') }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <h2>Updates</h2>
+  <p>Version {{ version }}{% if u.head %} <code>{{ u.head[:12] }}</code>{% endif %}.
+    Updates come from <a href="https://github.com/cfranklin-dev/eznginx" rel="noreferrer noopener" target="_blank">the public repository</a>.</p>
+  {% if message %}<div class="alert danger">{{ message }}</div>{% endif %}
+  {% if not configured or not (running or u.pending) %}
+  <div class="alert warn">The updater is not running on the server. In the eznginx folder there, run:
+<pre>{% if not configured %}./scripts/setup.sh
+docker compose up -d
+{% endif %}./scripts/updater.py --install</pre></div>
+  {% endif %}
+
+  {% if u.status in ("check", "checking") %}
+  <p><span class="badge warn">Checking</span></p>
+  {% elif u.status in ("update", "updating") %}
+  <p><span class="badge warn">Updating</span> This page reconnects by itself when eznginx restarts.
+    Your apps go offline for a few seconds if nginx changes too.</p>
+  {% elif u.status == "done" %}
+  <div class="alert ok">Updated to <code>{{ u.head[:12] }}</code>.</div>
+  {% elif u.status == "failed" %}
+  <div class="alert danger">{{ "The check" if u.was == "checking" else "The update" }} failed: {{ u.error }}
+    {% if u.restored %}The previous version and its data were restored.{% endif %}</div>
+  {% elif u.status == "checked" and not u.commits %}
+  <div class="alert ok">eznginx is up to date.</div>
+  {% endif %}
+
+  {% if u.log %}
+  <details{% if u.pending %} open{% endif %}><summary>Update log</summary><pre>{{ u.log }}</pre></details>
+  {% endif %}
+
+  {% if u.status == "checked" and u.commits %}
+  <h3>{{ u.commits|length }} new change{{ "s" if u.commits|length != 1 }}</h3>
+  <ul>{% for c in u.commits %}
+    <li>{{ c.subject }} <code>{{ c.hash[:12] }}</code>
+      {% if c.notes %}<ul>{% for n in c.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}</li>
+  {% endfor %}</ul>
+  <form class="stack" method="post" action="{{ url_for('admin_ui.updates_apply') }}" hx-post="{{ url_for('admin_ui.updates_apply') }}" hx-target="#updates" hx-swap="outerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="target" value="{{ u.remote }}">
+    <p class="muted">The database, certificates, nginx releases, secrets and .env are backed up first. If the new
+      version doesn't start correctly, the old one is put back automatically.</p>
+    {{ input("password", "Confirm your password", "password", id="update-password", attrs={"autocomplete": "current-password"}) }}
+    <div class="row"><button type="submit">Back up and update</button></div>
+  </form>
+  {% endif %}
+
+  {% if not u.pending %}
+  <div class="row"><button type="button" class="outline" hx-post="{{ url_for('admin_ui.updates_check') }}"
+    hx-target="#updates" hx-swap="outerHTML">Check for updates</button></div>
+  {% endif %}
+</section>

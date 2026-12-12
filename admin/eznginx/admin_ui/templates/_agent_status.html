@@ -1,0 +1,25 @@
+{% if error %}
+<p><span class="badge danger">Agent unreachable</span></p>
+<p class="muted">{{ error }}</p>
+{% else %}
+<table>
+  <tr>
+    <th scope="row">nginx</th>
+    <td>
+      {% if status.nginx_running %}
+        <span class="badge ok">Running</span> <span class="muted">PID {{ status.nginx_pid }}</span>
+      {% else %}
+        <span class="badge danger">Stopped</span>
+      {% endif %}
+    </td>
+  </tr>
+  <tr><th scope="row">Version</th><td>{{ status.nginx_version }}</td></tr>
+  <tr><th scope="row">Active release</th><td><code>{{ status.current_release or "none" }}</code></td></tr>
+  <tr><th scope="row">Previous release</th><td><code>{{ status.previous_release or "none" }}</code></td></tr>
+  <tr><th scope="row">nginx started</th><td>{{ status.nginx_started_at or "—" }}</td></tr>
+  <tr><th scope="row">Restarts</th><td>{{ status.restarts }}</td></tr>
+</table>
+{% if status.last_error %}
+<div class="alert danger">Last error: {{ status.last_error }}</div>
+{% endif %}
+{% endif %}

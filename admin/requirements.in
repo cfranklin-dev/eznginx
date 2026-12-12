@@ -1,0 +1,18 @@
+# Direct runtime dependencies of the admin container.
+# After editing, run: .venv/bin/python scripts/lock-requirements.py
+Flask
+Flask-WTF
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Limiter
+gunicorn
+supervisor
+argon2-cffi
+cryptography
+pyotp
+segno
+zxcvbn
+acme
+httpx
+dnspython
+idna

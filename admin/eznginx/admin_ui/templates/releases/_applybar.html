@@ -1,0 +1,16 @@
+{% if error %}
+<div class="alert danger">Config can't be rendered: {{ error }}</div>
+{% elif p.changed %}
+<div class="alert warn row">
+  <span><strong>{{ p.changed }} config file{{ "s" if p.changed != 1 }} changed</strong> and not applied to nginx yet.</span>
+  <a href="{{ url_for('admin_ui.releases_diff') }}">View diff</a>
+  <form method="post" action="{{ url_for('admin_ui.releases_apply') }}"
+        hx-post="{{ url_for('admin_ui.releases_apply') }}" hx-target="#applybar" hx-swap="innerHTML">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="small">Apply</button>
+  </form>
+  {% if p.result.awaiting %}<span class="muted">{{ p.result.awaiting|length }} host{{ "s" if p.result.awaiting|length != 1 }} waiting for a certificate.</span>{% endif %}
+</div>
+{% elif p.result.awaiting %}
+<div class="alert">nginx is up to date. {{ p.result.awaiting|length }} host{{ "s" if p.result.awaiting|length != 1 }} waiting for a certificate.</div>
+{% endif %}

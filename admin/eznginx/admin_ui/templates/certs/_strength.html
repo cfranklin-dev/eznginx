@@ -1,0 +1,5 @@
+{% if s %}
+{# One step above the 0-4 score, so that the weakest passphrase still shows a bar. #}
+<meter min="0" max="5" low="3" high="4" optimum="5" value="{{ s.score + 1 }}" aria-label="Passphrase strength"></meter>
+<p class="small{{ ' muted' if s.ok }}">{% if s.ok %}{{ s.message }}{% else %}<strong>{{ s.message }}</strong>{% endif %}</p>
+{% endif %}

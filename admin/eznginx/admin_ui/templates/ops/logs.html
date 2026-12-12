@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}nginx logs · eznginx{% endblock %}
+{% block content %}
+<h1>nginx access log</h1>
+<form method="get" class="card stack">
+  <div class="grid">
+    {{ input("q", "Filter", value=q, attrs={"placeholder": "host, path, status or IP"}) }}
+    <div><label for="lines">Lines
+      <select id="lines" name="lines">{% for v in (100, 200, 500, 1000) %}<option value="{{ v }}" {{ "selected" if n == v }}>{{ v }}</option>{% endfor %}</select></label></div>
+  </div>
+  <div class="row">
+    <button type="submit">Show</button>
+    <label><input type="checkbox" name="live" value="1" {{ "checked" if live }}> Live (every 5 s)</label>
+  </div>
+</form>
+<p class="muted">nginx's error log goes to the container output: <code>docker compose logs nginx</code>.</p>
+{% include "ops/_log_lines.html" %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Dashboard · eznginx{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="card">
+  <h2>NGINX</h2>
+  <div id="agent-status"
+       hx-get="{{ url_for('admin_ui.agent_status_partial') }}"
+       hx-trigger="every 5s"
+       hx-swap="innerHTML">
+    {% include "_agent_status.html" %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Hosts and certificates</h2>
+  <p><a href="{{ url_for('admin_ui.hosts') }}">{{ hosts|length }} host{{ "s" if hosts|length != 1 }}</a> configured.</p>
+  {% if hosts %}
+  <table>
+    {% for h in hosts %}
+    {# Link only what nginx can serve: not disabled, blocked or certificate-less hosts, nor wildcard names. #}
+    {% set served = h.enabled and not blocked.get(h.id) and (h.https_mode == "off" or host_certs.get(h.id)) %}
+    {% set scheme = "http" if h.https_mode == "off" else "https" %}
+    <tr><th scope="row">
+          {% for name in h.names %}
+          {% if served and not name.startswith("*.") %}<a href="{{ scheme }}://{{ name }}/" target="_blank" rel="noopener noreferrer">{{ name }}</a>
+          {% else %}{{ name }}{% endif %}{% if not loop.last %}<br>{% endif %}
+          {% endfor %}
+        </th>
+        <td>{% if h.enabled %}{% with certs = host_certs %}{% include "hosts/_cert_cell.html" %}{% endwith %}
+          {% else %}<span class="badge">Off</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% if certs %}
+  <table>
+    {% for c in certs %}
+    <tr><th scope="row">{{ c.domains|join(", ")|truncate(60) }}</th>
+        <td>{{ status_badge(c.status) }} expires {{ c.not_after.strftime("%Y-%m-%d") }}
+          <span class="muted">({{ (c.not_after - now).days }} days)</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No certificates issued yet. <a href="{{ url_for('admin_ui.cert_new') }}">Request one</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

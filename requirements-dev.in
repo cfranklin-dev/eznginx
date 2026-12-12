@@ -1,0 +1,7 @@
+# Local development and test tools (plus everything the container runs).
+# After editing, run: .venv/bin/python scripts/lock-requirements.py
+-r admin/requirements.in
+pytest
+respx
+hypothesis
+time-machine

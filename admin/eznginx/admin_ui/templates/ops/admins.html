@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Admins · eznginx{% endblock %}
+{% block content %}
+<h1>Admins</h1>
+<table>
+  <thead><tr><th>Admin</th><th>Two-factor</th><th>Last login</th><th></th></tr></thead>
+  <tbody>
+  {% for a in admins %}
+    <tr><td><strong>{{ a.username }}</strong>{% if a.id == g.admin.id %} <span class="muted">(you)</span>{% endif %}</td>
+      <td>{% if a.totp_enabled %}<span class="badge ok">on</span>{% else %}<span class="badge warn">set up at next login</span>{% endif %}</td>
+      <td>{{ a.last_login_at.strftime("%Y-%m-%d %H:%M") if a.last_login_at else "never" }}</td>
+      <td><div><div class="row">{% if a.id != g.admin.id %}
+        <form method="post" action="{{ url_for('admin_ui.admin_reset_totp', admin_id=a.id) }}" hx-confirm="Reset two-factor for {{ a.username }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="outline small">Reset two-factor</button></form>
+        <form method="post" action="{{ url_for('admin_ui.admin_delete', admin_id=a.id) }}" hx-confirm="Delete admin {{ a.username }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="danger small">Delete</button></form>
+      {% else %}<a href="{{ url_for('admin_ui.account') }}">Change password</a>{% endif %}</div></div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="{{ url_for('admin_ui.admin_create') }}" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Add an admin</h2>
+  {{ input("username", "Username", value=form.username or "", error=errors.username, attrs={"autocomplete": "off"}) }}
+  {{ input("password", "Initial password", "password", error=errors.password,
+           help="They must set up an authenticator app at their first login.", attrs={"autocomplete": "new-password"}) }}
+  <div class="row"><button type="submit">Add admin</button></div>
+</form>
+{% endblock %}

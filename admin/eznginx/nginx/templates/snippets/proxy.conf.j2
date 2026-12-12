@@ -1,0 +1,42 @@
+{% if h.upstream_type == "docker" %}
+        set $ez_upstream {{ h.upstream_scheme }}://{{ h.upstream_target }};
+        proxy_pass $ez_upstream;
+{% else %}
+        proxy_pass {{ h.upstream_scheme }}://ez_host_{{ h.id }};
+{% endif %}
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_set_header Cookie $ez_upstream_cookie;
+        # Clients must never be able to forge identity headers.
+{% if h.auth_required %}
+        proxy_set_header X-Auth-User $ez_auth_user;
+        proxy_set_header X-Auth-Groups $ez_auth_groups;
+{% else %}
+        proxy_set_header X-Auth-User "";
+        proxy_set_header X-Auth-Groups "";
+{% endif %}
+        proxy_set_header X-Auth-Email "";
+        proxy_set_header X-Forwarded-User "";
+        proxy_set_header Remote-User "";
+{% if h.websockets %}
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $ez_connection_upgrade;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+{% else %}
+        proxy_set_header Connection "";
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+{% endif %}
+        proxy_connect_timeout 10s;
+{% if h.upstream_scheme == "https" %}
+        proxy_ssl_server_name on;
+{% if h.upstream_type == "docker" %}
+        proxy_ssl_name {{ h.upstream_host }};
+{% endif %}
+{% endif %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}{{ group.name }} · eznginx{% endblock %}
+{% block content %}
+<h1>Group {{ group.name }}</h1>
+<form method="post" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ input("description", "Description", value=group.description) }}
+  <div><label for="members">Members
+    <select id="members" name="members" multiple size="{{ [users|length, 8]|min if users else 1 }}">
+      {% for u in users %}<option value="{{ u.id }}" {{ "selected" if u in group.users }}>{{ u.username }}</option>{% endfor %}
+    </select></label></div>
+  <div class="row">
+    <button type="submit">Save</button>
+    <a class="btn outline" href="{{ url_for('admin_ui.portal_groups') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

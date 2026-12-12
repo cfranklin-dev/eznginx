@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gradient" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffeb00"/>
+      <stop offset="1" stop-color="#fff8a6"/>
+    </linearGradient>
+    <linearGradient id="gradient-2" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="radial" r="100%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </radialGradient>
+    <linearGradient id="gradient-3" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="gradient-4" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="radial-2">
+      <stop offset="0" stop-color="#1f2335"/>
+      <stop offset="1" stop-color="#b1b2b8"/>
+    </radialGradient>
+    <linearGradient id="gradient-5" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#1f2335"/>
+      <stop offset="1" stop-color="#b1b2b8"/>
+    </linearGradient>
+  </defs>
+  <path fill="#ffffff" stroke="#f9f06b" stroke-width="24" d="M489.432 256 C489.432 384.921 384.921 489.432 256 489.432 C127.079 489.432 22.568 384.921 22.568 256 C22.568 127.079 127.079 22.568 256 22.568 C384.921 22.568 489.432 127.079 489.432 256 Z" stroke-linejoin="bevel" fill-rule="evenodd"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" d="M227.079 256 L87.217 174.321 C87.217 174.321 77.73 225.517 77.871 256 C78.013 286.483 96.988 337.68 96.988 337.68 Z" stroke-linecap="round" stroke-linejoin="bevel"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" stroke-linecap="round" d="M296.24 256 L421.372 174.321 C421.372 174.321 435.108 221.452 434.966 251.936 C434.825 282.419 418.399 325.544 418.399 325.544 Z" stroke-linejoin="bevel"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" stroke-linecap="round" d="M280.872 225.838 L274.778 70.356 C274.778 70.356 316.666 77.255 343.837 91.074 C371.008 104.894 408.225 144.844 408.225 144.844 Z" stroke-linejoin="bevel"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" stroke-linecap="round" d="M246.346 225.838 L98.121 150.542 C98.121 150.542 134.774 108.368 160.809 92.512 C186.846 76.657 240.393 65.986 240.393 65.986 Z" stroke-linejoin="bevel"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" stroke-linecap="round" d="M246.346 289.389 L243.238 445.428 C243.238 445.428 189.242 431.057 163.553 414.648 C137.863 398.236 111.954 359.51 111.954 359.51 Z" stroke-linejoin="bevel"/>
+  <path fill="#f9f06b" stroke="#f9f06b" stroke-width="12" stroke-linecap="round" d="M280.409 289.389 L274.778 442.878 C274.778 442.878 328.774 428.506 354.463 412.097 C380.153 395.685 407.337 354.836 407.337 354.836 Z" stroke-linejoin="bevel"/>
+</svg>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Pending changes · eznginx{% endblock %}
+{% block content %}
+<h1>Pending changes</h1>
+<p class="muted">Compared with the active release <code>{{ p.current_id or "none" }}</code>.</p>
+{% if p.result.awaiting %}
+<div class="alert warn">Not included until they have a certificate:
+  {% for h in p.result.awaiting %}<strong>{{ h.domain }}</strong>{{ ", " if not loop.last }}{% endfor %}.</div>
+{% endif %}
+{% with diff = p.diff %}{% include "releases/_diff.html" %}{% endwith %}
+{% if p.changed %}
+<form method="post" action="{{ url_for('admin_ui.releases_apply') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Apply these changes</button>
+</form>
+{% endif %}
+{% endblock %}

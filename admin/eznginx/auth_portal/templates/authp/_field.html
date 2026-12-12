@@ -1,0 +1,8 @@
+{% macro field(f, autocomplete=None, attrs={}) -%}
+{% set extra = dict(attrs, **({"autocomplete": autocomplete} if autocomplete else {})) %}
+{% if f.errors %}{% set extra = dict(extra, **{"aria-invalid": "true"}) %}{% endif %}
+<div>
+  <label for="{{ f.id }}">{{ f.label.text }} {{ f(**extra) }}</label>
+  {% for e in f.errors %}<div class="alert danger small">{{ e }}</div>{% endfor %}
+</div>
+{%- endmacro %}

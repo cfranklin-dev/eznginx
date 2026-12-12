@@ -1,0 +1,19 @@
+{% extends "auth/_auth_base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}First-run setup · eznginx{% endblock %}
+{% block intro %}
+<h1>Welcome to eznginx</h1>
+<p>Create the first admin account. The one-time <strong>setup token</strong> is printed in the
+admin container's logs: <code>docker compose logs admin | grep -A2 "setup token"</code>.</p>
+<p class="muted">Next you'll set up a TOTP authenticator app. It is required for every admin.</p>
+{% endblock %}
+{% block card %}
+<form method="post" class="stack" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.setup_token, autocomplete="off") }}
+  {{ field(form.username, autocomplete="username") }}
+  {{ field(form.password, autocomplete="new-password", help="At least 12 characters.") }}
+  {{ field(form.confirm, autocomplete="new-password") }}
+  <button type="submit">Create admin</button>
+</form>
+{% endblock %}

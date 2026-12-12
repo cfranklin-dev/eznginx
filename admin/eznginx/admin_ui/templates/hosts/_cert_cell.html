@@ -1,0 +1,15 @@
+{% set c = certs.get(h.id) %}
+{% if blocked.get(h.id) %}
+  <span class="badge warn">Not served</span><br><small class="muted">{{ blocked.get(h.id) }}</small>
+{% elif h.https_mode == "off" %}
+  <span class="badge">HTTP only</span>
+  {% if c %}<br><small class="muted">Certificate ready until {{ c.not_after.strftime("%Y-%m-%d") }}.</small>
+    <a href="{{ url_for('admin_ui.host_edit', host_id=h.id) }}"><small>Turn on HTTPS</small></a>
+  {% else %}<br><a href="{{ url_for('admin_ui.cert_new', domains=h.names|join(' ')) }}"><small>Request certificate</small></a>{% endif %}
+{% elif c %}
+  <span class="badge ok">{{ "HTTPS + redirect" if h.https_mode == "redirect" else "HTTP + HTTPS" }}</span>
+  <small class="muted">until {{ c.not_after.strftime("%Y-%m-%d") }}</small>
+{% else %}
+  <span class="badge warn">Awaiting certificate</span>
+  <br><a href="{{ url_for('admin_ui.cert_new', domains=h.names|join(' ')) }}"><small>Request certificate</small></a>
+{% endif %}

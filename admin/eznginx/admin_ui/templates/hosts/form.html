@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ "Edit " ~ host.domain if host else "Add host" }} · eznginx{% endblock %}
+{% block content %}
+<h1>{{ "Edit " ~ host.domain if host else "Add host" }}</h1>
+<form method="post" class="card stack" novalidate>
+  {{ form.hidden_tag() }}
+  {% with host_id = host.id if host else None %}{% include "hosts/_domain_field.html" %}{% endwith %}
+  {{ field(form.aliases, help="Optional. Extra names for the same site, separated by spaces, commas or new lines.") }}
+
+  <h2>Upstream</h2>
+  {{ field(form.upstream_type, attrs={"hx-get": url_for('admin_ui.host_upstream_fields'),
+                                      "hx-trigger": "change", "hx-target": "#upstream-fields",
+                                      "hx-swap": "outerHTML", "hx-include": "closest form"}) }}
+  {% include "hosts/_upstream_fields.html" %}
+
+  <h2>Options</h2>
+  {{ field(form.websockets) }}
+  {{ field(form.max_body_mb) }}
+  {{ field(form.enabled) }}
+
+  <h2>HTTPS</h2>
+  {% if https_ready %}
+  {{ field(form.https_mode, help="HTTP only is the default. Redirecting is recommended once HTTPS works: browsers then always use the encrypted connection.") }}
+  {{ field(form.hsts) }}
+  {{ field(form.hsts_preload) }}
+  {% else %}
+  <input type="hidden" name="https_mode" value="off">
+  {% if form.hsts.data %}<input type="hidden" name="hsts" value="y">{% endif %}
+  <p class="muted">This host is served over <strong>HTTP only</strong>. HTTPS becomes available here once a
+    valid certificate covers all of its names.
+    {% if host %}<a href="{{ url_for('admin_ui.cert_new', domains=host.names|join(' ')) }}">Request a certificate</a>.{% endif %}</p>
+  {% endif %}
+
+  <h2>Access</h2>
+  {{ field(form.auth_required, help="Visitors must sign in at the login portal first. Needs HTTPS with the redirect turned on, and the portal domain set up in Settings.") }}
+  {% if form.allowed_users.choices or form.allowed_groups.choices %}
+  <p class="muted">Leave both lists empty to let every portal user in.</p>
+  {% if form.allowed_users.choices %}{{ field(form.allowed_users, attrs={"size": [form.allowed_users.choices|length, 6]|min}) }}{% endif %}
+  {% if form.allowed_groups.choices %}{{ field(form.allowed_groups, attrs={"size": [form.allowed_groups.choices|length, 6]|min}) }}{% endif %}
+  {% else %}
+  <p class="muted">No portal users yet: any user you add later can sign in. <a href="{{ url_for('admin_ui.portal_users') }}">Add users</a>.</p>
+  {% endif %}
+
+  <div class="row">
+    <button type="submit">Save host</button>
+    <a class="btn outline" href="{{ url_for('admin_ui.hosts') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

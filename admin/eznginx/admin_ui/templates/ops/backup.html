@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Backup · eznginx{% endblock %}
+{% block content %}
+<h1>Backup and restore</h1>
+<section class="card stack">
+  <h2>Download a backup</h2>
+  <p>The archive contains the database (hosts, users, settings, encrypted Cloudflare tokens, audit log)
+    and all certificates <strong>including their private keys</strong>. Store it somewhere safe.</p>
+  <div class="alert warn">It does <strong>not</strong> contain <code>secrets/credential_pepper</code>.
+    Back that file up separately. Without it, stored tokens can't be decrypted and two-factor secrets can't be
+    opened after a restore.</div>
+  {% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+  <form method="post" class="stack" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ input("password", "Confirm your password", "password", attrs={"autocomplete": "current-password"}) }}
+    <div class="row"><button type="submit">Download backup</button></div>
+  </form>
+</section>
+<section class="card stack">
+  <h2>Restore</h2>
+  <p>Restoring replaces the database and certificates. Run it on the server, with the admin container stopped:</p>
+<pre>docker compose stop admin
+docker compose run --rm -v "$PWD/eznginx-backup.tar.gz:/tmp/backup.tar.gz:ro" admin \
+  python -m eznginx.backup restore /tmp/backup.tar.gz
+docker compose start admin</pre>
+  <p>Then log in and apply a release from the Releases page. Restore the matching
+    <code>secrets/credential_pepper</code> first if you're moving to a new server.</p>
+</section>
+{% endblock %}

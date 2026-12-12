@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Hosts · eznginx{% endblock %}
+{% block content %}
+<div class="row between">
+  <h1>Hosts</h1>
+  <a class="btn" href="{{ url_for('admin_ui.host_new') }}">Add host</a>
+</div>
+{% if hosts %}
+<table>
+  <thead><tr><th>Domain</th><th>Upstream</th><th>Protocol</th><th>Enabled</th><th></th></tr></thead>
+  <tbody>
+    {% for h in hosts %}{% include "hosts/_row.html" %}{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<section class="card">
+  <p>No hosts yet. Add one to proxy a domain to a Docker service, a service on this host, or an IP address.</p>
+</section>
+{% endif %}
+{% endblock %}

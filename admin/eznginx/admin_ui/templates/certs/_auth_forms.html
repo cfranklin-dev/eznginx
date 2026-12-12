@@ -1,0 +1,53 @@
+{% from "_macros.html" import input, new_passphrase_fields, notes %}
+{#
+  Passphrase unlock + "use an API token instead" forms for one zone.
+  Call with {% call auth_forms(...) %}hidden inputs{% endcall %}; the caller block is placed
+  in both forms. Secret fields never get a value on re-render.
+#}
+{% macro auth_forms(action, zone, cred, errors, open_token, verb, uid="z") -%}
+{% if cred %}
+<form method="post" action="{{ action }}" class="stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ caller() }}
+  <input type="hidden" name="method" value="passphrase">
+  {{ input("passphrase", "Passphrase for " ~ zone.name, "password", error=errors.passphrase,
+           id="passphrase-" ~ uid, attrs={"autocomplete": "current-password"}) }}
+  <div class="row"><button type="submit">Unlock and {{ verb }}</button></div>
+</form>
+{% endif %}
+<details {{ "open" if open_token or not cred }}>
+  <summary>{{ "Use an API token instead" if cred else "Enter a Cloudflare API token" }}</summary>
+  <form method="post" action="{{ action }}" class="stack" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ caller() }}
+    <input type="hidden" name="method" value="token">
+    <p class="muted">Create a token in Cloudflare under My Profile → API Tokens with <strong>Zone → DNS →
+      Edit</strong> and <strong>Zone → Zone → Read</strong>, limited to {{ zone.name if zone else "this one zone" }}.
+      Global API Keys and tokens for several zones are refused.</p>
+    {{ input("token", "Cloudflare API token", "password", error=errors.token, id="token-" ~ uid,
+             attrs={"autocomplete": "off", "spellcheck": "false"}) }}
+    <fieldset>
+      {% if cred %}
+      <legend>Afterwards</legend>
+      <label><input type="radio" name="store" value="no" checked> Use this token once and discard it
+        (the stored token stays as it is)</label>
+      <label><input type="radio" name="store" value="replace"> Replace the stored token with this one,
+        under a new passphrase (use this if the passphrase is lost)</label>
+      {% else %}
+      <legend>Store this token for future renewals?</legend>
+      <label><input type="radio" name="store" value="yes"> Yes, encrypt it with a passphrase for
+        {{ zone.name if zone else "this zone" }}</label>
+      <label><input type="radio" name="store" value="no"> No, use it once and discard it</label>
+      {% endif %}
+      {{ notes(errors=[errors.store] if errors.store else []) }}
+    </fieldset>
+    <fieldset>
+      <legend>Only needed if you store the token</legend>
+      <div class="stack">
+        {{ new_passphrase_fields(errors.new_passphrase, zone.name if zone else "", "strength-" ~ uid) }}
+      </div>
+    </fieldset>
+    <div class="row"><button type="submit">Validate token and {{ verb }}</button></div>
+  </form>
+</details>
+{%- endmacro %}

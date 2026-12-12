@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import notes %}
+{% block title %}Request certificate · eznginx{% endblock %}
+{% block content %}
+<h1>Request a certificate</h1>
+<form method="post" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div>
+    <div><label for="domains">Names on the certificate
+      <textarea id="domains" name="domains" autocomplete="off"{% if errors.domains %} aria-invalid="true"{% endif %}>{{ domains_text }}</textarea></label></div>
+    {{ notes("Separate with spaces, commas or new lines. Wildcards like *.example.com work. "
+             "All names must be in the same Cloudflare zone.", [errors.domains] if errors.domains else []) }}
+  </div>
+  <div>
+    <label for="key_type">Key type
+    <select id="key_type" name="key_type">
+      <option value="ecdsa-p256" {{ "selected" if key_type == "ecdsa-p256" }}>ECDSA P-256 (recommended)</option>
+      <option value="rsa-2048" {{ "selected" if key_type == "rsa-2048" }}>RSA 2048 (for very old clients)</option>
+    </select></label>
+  </div>
+  <div class="row"><button type="submit">Continue</button></div>
+</form>
+{% endblock %}

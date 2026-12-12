@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Renewing · eznginx{% endblock %}
+{% block content %}
+<h1>Renewing {{ jobs|length }} certificate{{ "s" if jobs|length != 1 }}</h1>
+<p class="muted">They run one after another.</p>
+{% for job in jobs %}
+<section class="card stack">
+  <h2>{{ job.certificate.domains|join(", ") }}</h2>
+  {% include "certs/_job_status.html" %}
+</section>
+{% endfor %}
+<p><a href="{{ url_for('admin_ui.certs') }}">Back to certificates</a></p>
+{% endblock %}

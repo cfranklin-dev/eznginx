@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}{{ user.username }} · eznginx{% endblock %}
+{% block content %}
+<h1>{{ user.username }}</h1>
+<p class="muted">Created {{ user.created_at.strftime("%Y-%m-%d") }} ·
+  last sign-in {{ user.last_login_at.strftime("%Y-%m-%d %H:%M") if user.last_login_at else "never" }} ·
+  {{ user.sessions|length }} active session{{ "s" if user.sessions|length != 1 }}</p>
+<form method="post" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label for="groups">Groups
+    <select id="groups" name="groups" multiple size="{{ [groups|length, 6]|max }}">
+      {% for g in groups %}<option value="{{ g.id }}" {{ "selected" if g in user.groups }}>{{ g.name }}</option>{% endfor %}
+    </select></label></div>
+  <div><label><input type="checkbox" name="totp_required" value="1" {{ "checked" if user.totp_required }}>
+    Require two-factor</label></div>
+  <div><label><input type="checkbox" name="disabled" value="1" {{ "checked" if user.disabled }}>
+    Disabled (can't sign in; existing sessions end)</label></div>
+  {{ input("password", "New password (leave empty to keep)", "password", error=errors.password,
+           attrs={"autocomplete": "new-password"}) }}
+  <div class="row">
+    <button type="submit">Save</button>
+    <a class="btn outline" href="{{ url_for('admin_ui.portal_users') }}">Cancel</a>
+  </div>
+</form>
+<section class="card row">
+  {% for label, endpoint, confirm in [("Reset two-factor", "admin_ui.portal_user_reset_totp", "Reset two-factor for " ~ user.username ~ "?"),
+                                      ("Unlock", "admin_ui.portal_user_unlock", ""),
+                                      ("Sign out everywhere", "admin_ui.portal_user_revoke", ""),
+                                      ("Delete user", "admin_ui.portal_user_delete", "Delete " ~ user.username ~ "?")] %}
+  <form method="post" action="{{ url_for(endpoint, user_id=user.id) }}" {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="{{ 'danger' if 'Delete' in label else 'outline' }}">{{ label }}</button>
+  </form>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+    # Catch-all: close the connection for any unknown host.
+    server {
+        listen 80 default_server;
+        server_name _;
+        return 444;
+    }
+
+    # Catch-all for HTTPS: refuse the TLS handshake for unknown names.
+    server {
+        listen 443 ssl default_server;
+        server_name _;
+        ssl_reject_handshake on;
+    }

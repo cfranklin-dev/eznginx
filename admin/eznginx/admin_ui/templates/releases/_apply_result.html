@@ -1,0 +1,11 @@
+{% if rel is none %}
+<div class="alert">{{ message }}</div>
+{% elif rel.result == "applied" %}
+<div class="alert ok">{{ message }} <a href="{{ url_for('admin_ui.release_detail', release_id=rel.id) }}">Details</a></div>
+{% else %}
+<div class="alert danger stack">
+  <div>{{ message }} nginx is still running the previous config.
+    <a href="{{ url_for('admin_ui.release_detail', release_id=rel.id) }}">Details</a></div>
+  {% if rel.output %}<pre>{{ rel.output }}</pre>{% endif %}
+</div>
+{% endif %}

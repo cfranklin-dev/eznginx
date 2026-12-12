@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, notes %}
+{% block title %}Settings · eznginx{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<p><a href="{{ url_for('admin_ui.admins') }}">Admins</a> · <a href="{{ url_for('admin_ui.backup_page') }}">Backup and restore</a>
+  · <a href="{{ url_for('admin_ui.account') }}">Your account</a></p>
+<form method="post" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Let's Encrypt</h2>
+  {% set acme_help %}Used to register the ACME account. Requesting a certificate means you agree to the
+    <a href="https://letsencrypt.org/repository/" rel="noreferrer noopener" target="_blank">Let's Encrypt Subscriber Agreement</a>.{% endset %}
+  {{ input("acme_email", "Contact email", "email", values.acme_email, errors.acme_email, acme_help,
+           attrs={"autocomplete": "email"}) }}
+  <fieldset>
+    <legend>Environment</legend>
+    <label><input type="radio" name="acme_environment" value="staging"
+      {{ "checked" if values.acme_environment == "staging" }}> Staging: test certificates that browsers don't trust, generous rate limits</label>
+    <label><input type="radio" name="acme_environment" value="production"
+      {{ "checked" if values.acme_environment == "production" }}> Production: real, trusted certificates</label>
+    {{ notes("Start with staging to check your Cloudflare setup, then switch to production and renew. "
+             "Existing certificates keep working until you renew them.",
+             [errors.acme_environment] if errors.acme_environment else []) }}
+  </fieldset>
+  <h2>Renewal</h2>
+  {{ input("renewal_window_days", "Renewal window (days before expiry)", "number", values.renewal_window_days,
+           errors.renewal_window_days, "Certificates are marked for renewal this many days before they expire.",
+           attrs={"min": 1, "max": 60}) }}
+  <h2>Login portal</h2>
+  <p class="muted">Apps marked "Require sign-in" send visitors to this portal. It needs its own host name
+    (with a certificate) and a parent domain that all protected apps share, so one sign-in covers them all.</p>
+  {% for key, label, help, kind in [
+       ("auth_domain", "Portal domain", "For example auth.example.com. Request a certificate for it too.", "text"),
+       ("auth_cookie_domain", "Cookie domain", "The shared parent domain, for example example.com.", "text"),
+       ("portal_session_hours", "Sign-in lifetime (hours)", "How long a sign-in lasts at most.", "number"),
+       ("portal_idle_minutes", "Idle timeout (minutes)", "Sign-ins end after this long without activity.", "number")] %}
+  {{ input(key, label, kind, values[key], errors[key], help, attrs={"autocomplete": "off"}) }}
+  {% endfor %}
+  <div class="row"><button type="submit">Save settings</button></div>
+</form>
+{% include "updates/_card.html" %}
+{% endblock %}

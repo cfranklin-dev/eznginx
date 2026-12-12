@@ -1,0 +1,4 @@
+{% from "_macros.html" import field %}
+{{ field(form.domain, autocomplete="off", help="For example app.example.com or *.example.com.",
+         attrs={"hx-post": url_for('admin_ui.host_validate_domain', host_id=host_id),
+                "hx-trigger": "change", "hx-target": "#field-domain", "hx-swap": "outerHTML"}) }}

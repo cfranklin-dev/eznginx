@@ -1,0 +1,25 @@
+<tr id="host-{{ h.id }}">
+  <td>
+    <strong>{{ h.domain }}</strong>
+    {% if h.aliases %}<br><small class="muted">{{ h.aliases|join(", ") }}</small>{% endif %}
+    {% if h.auth_required %}<br><span class="badge">login required</span>{% endif %}
+  </td>
+  <td><code>{{ h.upstream_label }}</code> <small class="muted">{{ h.upstream_type }}</small></td>
+  <td>{% include "hosts/_cert_cell.html" %}</td>
+  <td>
+    <form hx-post="{{ url_for('admin_ui.host_toggle', host_id=h.id) }}" hx-target="#host-{{ h.id }}" hx-swap="outerHTML"
+          method="post" action="{{ url_for('admin_ui.host_toggle', host_id=h.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="outline small">{{ "On" if h.enabled else "Off" }}</button>
+    </form>
+  </td>
+  <td><div><div class="row">
+    <a href="{{ url_for('admin_ui.host_edit', host_id=h.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('admin_ui.host_delete', host_id=h.id) }}"
+          hx-post="{{ url_for('admin_ui.host_delete', host_id=h.id) }}" hx-target="#host-{{ h.id }}" hx-swap="outerHTML"
+          hx-confirm="Delete {{ h.domain }}? It stays live in nginx until you apply changes.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger small">Delete</button>
+    </form>
+  </div></div></td>
+</tr>

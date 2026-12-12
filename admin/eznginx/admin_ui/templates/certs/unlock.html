@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "certs/_auth_forms.html" import auth_forms %}
+{% block title %}Authorize with Cloudflare · eznginx{% endblock %}
+{% block content %}
+{% set verb = "renew" if cert and cert.issued else "issue" %}
+<h1>{{ verb|capitalize }} certificate</h1>
+<p>Names: <strong>{{ domains|join(", ") }}</strong>{% if zone %} · zone <strong>{{ zone.name }}</strong>{% endif %}</p>
+<section class="card stack">
+  {% call auth_forms(url_for('admin_ui.cert_issue'), zone, cred, errors, open_token, verb) %}
+    <input type="hidden" name="domains" value="{{ domains|join(' ') }}">
+    <input type="hidden" name="key_type" value="{{ key_type }}">
+    {% if cert %}<input type="hidden" name="cert_id" value="{{ cert.id }}">{% endif %}
+  {% endcall %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "authp/base.html" %}
+{% block title %}Signed in{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="0;url={{ target }}">{% endblock %}
+{% block intro %}
+<h1>You are signed in</h1>
+{% endblock %}
+{% block card %}
+<p><a href="{{ target }}">Continue to the app</a></p>
+{% endblock %}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Sign in{% endblock %}</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png" sizes="48x48">
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="{{ url_for('static', filename='mydamncss-eznginx.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <main>
+    <div class="grid">
+      <div class="stack">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="eznginx" width="88" height="88">
+        {% block intro %}{% endblock %}
+      </div>
+      <section class="card">
+        {% block card %}{% endblock %}
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a href="https://mydamnlemons.com" target="_blank" rel="noopener noreferrer"><img src="{{ url_for('static', filename='mydamnlemons.svg') }}" alt="" width="24" height="24"> mydamnlemons.com</a>
+  </footer>
+</body>
+</html>

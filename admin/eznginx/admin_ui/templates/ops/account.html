@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Your account · eznginx{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+<form method="post" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Change password</h2>
+  {% for key, label, ac in [("current_password", "Current password", "current-password"),
+                            ("new_password", "New password", "new-password"), ("confirm", "Confirm new password", "new-password")] %}
+  {{ input(key, label, "password", error=errors[key], attrs={"autocomplete": ac}) }}
+  {% endfor %}
+  <div class="row"><button type="submit">Change password</button></div>
+</form>
+<section class="card">
+  <h2>Your sessions</h2>
+  <table>{% for s in sessions %}
+    <tr><th scope="row">{{ s.created_at.strftime("%Y-%m-%d %H:%M") }}{% if s.id == g.admin_session.id %} (this one){% endif %}</th>
+      <td>{{ s.ip }} · <small class="muted">{{ s.user_agent|truncate(60) }}</small></td></tr>
+  {% endfor %}</table>
+</section>
+{% endblock %}

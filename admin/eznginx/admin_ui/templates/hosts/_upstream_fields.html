@@ -1,0 +1,16 @@
+{% from "_macros.html" import field %}
+<div id="upstream-fields" class="stack">
+  {% set kind = form.upstream_type.data or "docker" %}
+  {% if kind == "docker" %}
+    {{ field(form.upstream_host, autocomplete="off",
+             help="The container or Compose service name. The container must join the eznginx-apps network.") }}
+  {% elif kind == "ip" %}
+    {{ field(form.upstream_host, autocomplete="off", help="An IPv4 or IPv6 address nginx can reach.") }}
+  {% else %}
+    <p class="muted">nginx reaches this machine as <code>host.docker.internal</code>, which on Linux is the
+      Docker bridge address (usually <code>172.17.0.1</code>). The service must listen on that address, not only
+      on 127.0.0.1, and a host firewall such as UFW must allow connections to it from the Docker subnets.</p>
+  {% endif %}
+  {{ field(form.upstream_port) }}
+  {{ field(form.upstream_scheme, help="Use https only if the service itself serves TLS.") }}
+</div>

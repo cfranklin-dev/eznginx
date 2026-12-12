@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Portal users · eznginx{% endblock %}
+{% block content %}
+<div class="row between"><h1>Portal users</h1>
+  <span><a href="{{ url_for('admin_ui.portal_groups') }}">Groups</a> · <a href="{{ url_for('admin_ui.portal_sessions') }}">Sessions</a></span></div>
+<p class="muted">People who sign in to apps protected by the login portal. They are separate from admins.</p>
+{% if users %}
+<table>
+  <thead><tr><th>User</th><th>Groups</th><th>Two-factor</th><th>Status</th><th>Last sign-in</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td><a href="{{ url_for('admin_ui.portal_user_edit', user_id=u.id) }}"><strong>{{ u.username }}</strong></a></td>
+      <td>{{ u.groups|map(attribute="name")|join(", ") or "—" }}</td>
+      <td>{% if u.totp_enabled %}<span class="badge ok">on</span>{% elif u.totp_required %}<span class="badge warn">required, not set up</span>{% else %}<span class="muted">off</span>{% endif %}</td>
+      <td>{% if u.disabled %}<span class="badge danger">disabled</span>{% elif u.locked_until and u.locked_until > now %}<span class="badge warn">locked</span>{% else %}active{% endif %}</td>
+      <td>{{ u.last_login_at.strftime("%Y-%m-%d %H:%M") if u.last_login_at else "never" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<form method="post" action="{{ url_for('admin_ui.portal_user_create') }}" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Add a user</h2>
+  {{ input("username", "Username", value=form.username or "", error=errors.username, attrs={"autocomplete": "off"}) }}
+  {{ input("password", "Initial password", "password", error=errors.password,
+           help="At least 12 characters. Share it with the user over a safe channel.", attrs={"autocomplete": "new-password"}) }}
+  {% if groups %}
+  <div><label for="groups">Groups
+    <select id="groups" name="groups" multiple size="{{ [groups|length, 6]|min }}">
+      {% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+    </select></label></div>
+  {% endif %}
+  <div><label><input type="checkbox" name="totp_required" value="1" {{ "checked" if form.totp_required }}>
+    Require two-factor (set up at first sign-in)</label></div>
+  <div class="row"><button type="submit">Add user</button></div>
+</form>
+{% endblock %}

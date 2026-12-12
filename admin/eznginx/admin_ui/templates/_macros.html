@@ -1,0 +1,73 @@
+{#
+  Markup for static/mydamncss-eznginx.css, which styles a control nested inside its <label>.
+  Never re-render secret values: secret fields are PasswordFields (empty on re-render).
+#}
+{% macro notes(help=None, errors=[]) -%}
+{% if help %}<p class="small muted">{{ help }}</p>{% endif %}
+{% for e in errors %}<div class="alert danger small">{{ e }}</div>{% endfor %}
+{%- endmacro %}
+
+{# One labelled control. The extra <div> keeps help text close to the control it describes. #}
+{% macro labelled(for_id, text, help=None, errors=[]) -%}
+{% if help %}<div>{% endif %}<label for="{{ for_id }}">{{ text }} {{ caller() }}</label>{% if help %}</div>{% endif %}
+{{ notes(help, errors) }}
+{%- endmacro %}
+
+{# A WTForms field. #}
+{% macro field(f, autocomplete=None, help=None, attrs={}) -%}
+{% set extra = dict(attrs, **({"autocomplete": autocomplete} if autocomplete else {})) %}
+{% if f.errors %}{% set extra = dict(extra, **{"aria-invalid": "true"}) %}{% endif %}
+<div id="field-{{ f.id }}">
+  {% if f.type == "BooleanField" %}
+    <label>{{ f(**extra) }} {{ f.label.text }}</label>
+    {{ notes(help, f.errors) }}
+  {% else %}
+    {% call labelled(f.id, f.label.text, help, f.errors) %}{{ f(**extra) }}{% endcall %}
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{# A plain <input>. Never pass `value` for a password, passphrase or token. #}
+{% macro input(name, label, type="text", value=None, error=None, help=None, id=None, attrs={}) -%}
+<div>
+  {% call labelled(id or name, label, help, [error] if error else []) -%}
+  <input type="{{ type }}" id="{{ id or name }}" name="{{ name }}"{% if value is not none %} value="{{ value }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}{{ attrs|xmlattr }}>
+  {%- endcall %}
+</div>
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div>{% for cat, msg in messages %}<div class="alert {{ {'error': 'danger', 'warning': 'warn'}.get(cat, 'ok') }}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{%- endmacro %}
+
+{# A new passphrase + confirmation with a live strength meter. Values are never echoed back. #}
+{% macro new_passphrase_fields(error=None, zone_name="", meter_id="strength") -%}
+<div>
+  <div>
+    <label for="{{ meter_id }}-pw">New passphrase
+      <input type="password" id="{{ meter_id }}-pw" name="new_passphrase" autocomplete="new-password"
+             {% if error %}aria-invalid="true"{% endif %}
+             hx-post="{{ url_for('admin_ui.passphrase_strength') }}" hx-trigger="keyup changed delay:400ms"
+             hx-target="#{{ meter_id }}" hx-include="next [name='zone']"></label>
+  </div>
+  <div id="{{ meter_id }}" aria-live="polite"></div>
+  {{ notes("At least 12 characters. A few random words work well.", [error] if error else []) }}
+</div>
+{{ input("new_confirm", "Confirm passphrase", "password", id=meter_id ~ "-confirm", attrs={"autocomplete": "new-password"}) }}
+<input type="hidden" name="zone" value="{{ zone_name }}">
+<div class="alert warn">The passphrase can't be recovered. If you lose it, renew by entering a
+  new API token instead, and store that under a new passphrase.</div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% set cls = {"valid": "ok", "renewal_due": "warn", "renewing": "warn", "failed": "danger",
+              "expired": "danger", "succeeded": "ok", "running": "warn"} %}
+<span class="badge {{ cls.get(status, '') }}">{{ status.replace("_", " ") }}</span>
+{%- endmacro %}
+
+{# Renewal urgency (certs/renewal.py) as an .alert / .badge modifier. #}
+{% macro urgency_class(level) -%}
+{{ {"elevated": "warn", "high": "warn", "critical": "danger", "expired": "danger"}.get(level, "") }}
+{%- endmacro %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Portal sessions · eznginx{% endblock %}
+{% block content %}
+<div class="row between"><h1>Portal sessions</h1><a href="{{ url_for('admin_ui.portal_users') }}">Users</a></div>
+{% if sessions %}
+<table>
+  <thead><tr><th>User</th><th>Signed in</th><th>Last seen</th><th>Expires</th><th>From</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td>{{ s.user.username }}</td>
+      <td class="nowrap">{{ s.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td class="nowrap">{{ s.last_seen_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td class="nowrap">{{ s.expires_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ s.ip }}<br><small class="muted">{{ s.user_agent|truncate(60) }}</small></td>
+      <td><form method="post" action="{{ url_for('admin_ui.portal_session_revoke', session_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">End</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Times are UTC. Ending a session takes effect within a few seconds.</p>
+{% else %}
+<section class="card"><p>Nobody is signed in to the portal.</p></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Certificates · eznginx{% endblock %}
+{% block content %}
+<div class="row between">
+  <h1>Certificates</h1>
+  <a class="btn" href="{{ url_for('admin_ui.cert_new') }}">Request certificate</a>
+</div>
+{% if certs %}
+<table>
+  <thead><tr><th>Names</th><th>Zone</th><th>Status</th><th>Expires</th><th></th></tr></thead>
+  <tbody>
+  {% for c in certs %}
+    <tr>
+      <td>{{ c.domains|join(", ") }}<br><small class="muted">{{ c.key_type }}</small></td>
+      <td class="nowrap">{{ c.zone.name if c.zone else "—" }}</td>
+      <td>{{ status_badge(c.status) }}
+        {% if c.last_error %}<br><small>{{ c.last_error|truncate(160) }}</small>{% endif %}</td>
+      <td class="nowrap">{% if c.not_after %}{{ c.not_after.strftime("%Y-%m-%d") }}
+          <br><small class="muted">{{ (c.not_after - now).days }} days left</small>{% else %}—{% endif %}</td>
+      <td><div><div class="row">
+        {% set last = c.jobs|sort(attribute="id")|last %}
+        {% if last %}<a href="{{ url_for('admin_ui.cert_job', job_id=last.id) }}">Last job</a>{% endif %}
+        <a href="{{ url_for('admin_ui.cert_renew', cert_id=c.id) }}">{{ "Renew" if c.issued else "Retry" }}</a>
+        <form method="post" action="{{ url_for('admin_ui.cert_delete', cert_id=c.id) }}"
+              hx-confirm="Delete the certificate for {{ c.domains|join(', ') }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger small">Delete</button>
+        </form>
+      </div></div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<section class="card"><p>No certificates yet. Request one for the names your hosts use; eznginx proves
+  ownership with a temporary DNS record in Cloudflare, so port 80 doesn't need to be reachable.</p></section>
+{% endif %}
+{% endblock %}

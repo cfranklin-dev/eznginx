@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <marker id="marker-bar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M4 0H6V10H4z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <path fill="#ff7800" stroke="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M256 22.232 L49.24 144.524 L49.24 354.591 L462.76 354.436 L462.76 144.524 Z" display="none"/>
+  <path fill="#ff7800" stroke="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M256 489.767 L49.24 367.475 L49.24 157.408 L462.76 157.563 L462.76 367.475 Z" display="none"/>
+  <path fill="#ff7800" stroke="#ff7800" stroke-width="8.953" d="M256 21.281 L24.62 132.15 L24.62 381.133 L256 492.088 L487.38 381.133 L487.38 131.639 Z" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="eletter" transform="translate(-11.427 25.492) scale(0.98867)">
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="70.148" y1="159.689" x2="170.148" y2="159.689"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="70.148" y1="159.689" x2="70.148" y2="316.526"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="70.148" y1="316.526" x2="170.148" y2="316.526"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="70.148" y1="238.107" x2="140.816" y2="238.107"/>
+  </g>
+  <g id="zletter" transform="translate(-54.358 9.66) scale(0.98867)">
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="363.915" y1="173.822" x2="263.915" y2="334.419"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="263.915" y1="334.419" x2="363.915" y2="334.419"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="263.915" y1="173.822" x2="363.915" y2="173.822"/>
+  </g>
+  <g id="nletter" transform="translate(265.567 9.66) scale(0.98867)">
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="90.665" y1="334.419" x2="90.665" y2="173.822"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="190.665" y1="336.299" x2="90.665" y2="173.822"/>
+    <line fill="none" stroke="#f6f5f4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" x1="190.665" y1="336.299" x2="190.665" y2="175.701"/>
+  </g>
+</svg>

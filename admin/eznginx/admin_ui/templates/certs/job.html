@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Certificate job · eznginx{% endblock %}
+{% block content %}
+<h1>{{ job.kind|capitalize }} {{ job.certificate.domains|join(", ") }}</h1>
+<p class="muted">Started by {{ job.started_by }} using a {{ "stored token (passphrase)" if job.method == "passphrase" else "one-time API token" }}.</p>
+{% include "certs/_job_status.html" %}
+<p><a href="{{ url_for('admin_ui.certs') }}">Back to certificates</a></p>
+{% endblock %}

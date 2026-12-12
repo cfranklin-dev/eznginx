@@ -1,0 +1,17 @@
+{% extends "authp/base.html" %}
+{% block title %}Signed in{% endblock %}
+{% block intro %}
+<h1>Hello, {{ user.username }}</h1>
+{% endblock %}
+{% block card %}
+{% if hosts %}
+<p>Apps you can open:</p>
+<ul>{% for h in hosts %}<li><a href="https://{{ h.domain }}/">{{ h.domain }}</a></li>{% endfor %}</ul>
+{% else %}
+<p class="muted">No apps are shared with you yet.</p>
+{% endif %}
+<form method="post" action="{{ url_for('auth_portal.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="outline">Sign out</button>
+</form>
+{% endblock %}

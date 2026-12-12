@@ -1,0 +1,15 @@
+{% extends "auth/_auth_base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Two-factor code · eznginx{% endblock %}
+{% block intro %}
+<h1>Enter your code</h1>
+<p>Open your authenticator app and enter the 6-digit code for eznginx.</p>
+{% endblock %}
+{% block card %}
+{% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.code, autocomplete="one-time-code", attrs={"inputmode": "numeric", "autofocus": true}) }}
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}

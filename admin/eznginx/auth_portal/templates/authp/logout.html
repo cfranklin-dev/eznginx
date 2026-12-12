@@ -1,0 +1,12 @@
+{% extends "authp/base.html" %}
+{% block title %}Sign out{% endblock %}
+{% block intro %}
+<h1>Sign out</h1>
+<p>This signs you out of every app protected by this portal.</p>
+{% endblock %}
+{% block card %}
+<form method="post" action="{{ url_for('auth_portal.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Sign out</button>
+</form>
+{% endblock %}

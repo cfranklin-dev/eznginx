@@ -1,0 +1,7 @@
+{% if h.upstream_type != "docker" %}
+upstream ez_host_{{ h.id }} {
+    server {{ h.upstream_target }};
+    keepalive 16;
+}
+
+{% endif %}

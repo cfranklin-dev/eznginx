@@ -1,0 +1,15 @@
+{% extends "authp/base.html" %}
+{% from "authp/_field.html" import field %}
+{% block title %}Two-factor code{% endblock %}
+{% block intro %}
+<h1>Enter your code</h1>
+<p>Open your authenticator app and enter the 6-digit code.</p>
+{% endblock %}
+{% block card %}
+{% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+<form method="post" class="stack" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.code, "one-time-code", {"inputmode": "numeric", "autofocus": true}) }}
+  <button type="submit">Sign in</button>
+</form>
+{% endblock %}

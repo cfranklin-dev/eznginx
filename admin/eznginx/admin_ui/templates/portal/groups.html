@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Portal groups · eznginx{% endblock %}
+{% block content %}
+<div class="row between"><h1>Portal groups</h1><a href="{{ url_for('admin_ui.portal_users') }}">Users</a></div>
+{% if groups %}
+<table>
+  <thead><tr><th>Group</th><th>Members</th><th></th></tr></thead>
+  <tbody>
+  {% for g in groups %}
+    <tr>
+      <td><a href="{{ url_for('admin_ui.portal_group_edit', group_id=g.id) }}"><strong>{{ g.name }}</strong></a>
+        {% if g.description %}<br><small class="muted">{{ g.description }}</small>{% endif %}</td>
+      <td>{{ g.users|map(attribute="username")|join(", ") or "—" }}</td>
+      <td><form method="post" action="{{ url_for('admin_ui.portal_group_delete', group_id=g.id) }}" hx-confirm="Delete group {{ g.name }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Delete</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<form method="post" action="{{ url_for('admin_ui.portal_group_create') }}" class="card stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Add a group</h2>
+  {{ input("name", "Name", error=errors.name, attrs={"autocomplete": "off"}) }}
+  {{ input("description", "Description (optional)", attrs={"autocomplete": "off"}) }}
+  <div class="row"><button type="submit">Add group</button></div>
+</form>
+{% endblock %}

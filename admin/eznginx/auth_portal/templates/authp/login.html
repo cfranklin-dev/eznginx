@@ -1,0 +1,16 @@
+{% extends "authp/base.html" %}
+{% from "authp/_field.html" import field %}
+{% block intro %}
+<h1>Sign in</h1>
+{% endblock %}
+{% block card %}
+{% if logged_out %}<div class="alert ok">You have been signed out.</div>{% endif %}
+{% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('auth_portal.login') }}" class="stack" novalidate>
+  {{ form.hidden_tag() }}
+  {% if rd %}<input type="hidden" name="rd" value="{{ rd }}">{% endif %}
+  {{ field(form.username, "username", {"autofocus": true}) }}
+  {{ field(form.password, "current-password") }}
+  <button type="submit">Sign in</button>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if diff %}
+{# Added lines are highlighted, removed ones dimmed, file names and positions bold. #}
+<pre>{% for line in diff.splitlines() %}{% if line.startswith(('+++', '---', '@@')) %}<strong>{{ line }}</strong>{% elif line.startswith('+') %}<mark>{{ line }}</mark>{% elif line.startswith('-') %}<span class="muted">{{ line }}</span>{% else %}{{ line }}{% endif %}
+{% endfor %}</pre>
+{% else %}
+<p class="muted">No differences.</p>
+{% endif %}

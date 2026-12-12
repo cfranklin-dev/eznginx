@@ -1,0 +1,78 @@
+# eznginx: secure NGINX reverse-proxy management.
+# First run:  ./scripts/setup.sh && docker compose up -d --build
+# Admin UI:   http://127.0.0.1:8000 (from another machine: ssh -L 8000:127.0.0.1:8000 <server>)
+name: eznginx
+
+services:
+  nginx:
+    build: ./nginx
+    image: eznginx-nginx:dev
+    restart: unless-stopped
+    ports:
+      - "${EZ_HTTP_PORT:-80}:80"
+      - "${EZ_HTTPS_PORT:-443}:443"
+    networks: [edge, internal, apps]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # upstream type "host"
+    group_add: ["1500"]                       # shared group: agent socket, releases, cert keys
+    volumes:
+      - nginx-releases:/etc/eznginx/releases
+      - certs:/etc/eznginx/certs:ro
+      - agent-sock:/run/eznginx
+      - nginx-logs:/var/log/nginx
+    secrets: [agent_token]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    cap_drop: [ALL]
+    # Root master: bind 80/443, drop workers to the nginx user, signal workers, chown temp dirs.
+    cap_add: [NET_BIND_SERVICE, CHOWN, SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+
+  admin:
+    build: ./admin
+    image: eznginx-admin:dev
+    restart: unless-stopped
+    ports:
+      - "${EZ_ADMIN_BIND:-127.0.0.1:8000}:8000"   # never expose the admin UI publicly
+    networks: [internal, egress]
+    group_add: ["1500"]
+    volumes:
+      - nginx-releases:/etc/eznginx/releases
+      - certs:/etc/eznginx/certs
+      - agent-sock:/run/eznginx
+      - admin-data:/var/lib/eznginx
+      - nginx-logs:/var/log/nginx:ro
+    secrets: [agent_token, app_secret_key, credential_pepper, updater_token]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      nginx:
+        condition: service_started
+
+networks:
+  edge: {}                 # nginx only; 80/443 published
+  internal:
+    internal: true         # nginx <-> admin:9000 (auth portal); no outbound access
+  egress: {}               # admin outbound: Cloudflare API and Let's Encrypt
+  apps:
+    external: true         # your app containers join this network
+    name: eznginx-apps
+
+volumes:
+  nginx-releases: {}
+  certs: {}
+  agent-sock: {}
+  admin-data: {}
+  nginx-logs: {}
+
+secrets:
+  agent_token:
+    file: ./secrets/agent_token
+  app_secret_key:
+    file: ./secrets/app_secret_key
+  credential_pepper:
+    file: ./secrets/credential_pepper   # BACK THIS UP: stored Cloudflare tokens need it
+  updater_token:
+    file: ./secrets/updater_token       # lets scripts/updater.py on the host talk to the admin
